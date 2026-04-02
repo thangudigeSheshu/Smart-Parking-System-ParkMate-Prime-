@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkMate Prime | Privacy Policy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark: #060e1f;
+            --navy: #0f2044;
+            --ink: #0d1117;
+            --orange: #ff9900;
+            --og: rgba(255, 153, 0, 0.1);
+            --green: #00c853;
+            --gs: rgba(0, 200, 83, 0.1);
+            --cyan: #00b4d8;
+            --cs: rgba(0, 180, 216, 0.1);
+            --red: #ef233c;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.12);
+            --text: rgba(255, 255, 255, 0.88);
+            --text2: rgba(255, 255, 255, 0.5);
+            --text3: rgba(255, 255, 255, 0.28);
+            --surf: rgba(255, 255, 255, 0.04);
+            --surf2: rgba(255, 255, 255, 0.07);
+            --dis: 'Syne', sans-serif;
+            --body: 'DM Sans', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--body);
+            background: var(--dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+        }
+
+        /* BG */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 55% 45% at 5% 10%, rgba(0, 180, 216, 0.07) 0%, transparent 55%),
+                radial-gradient(ellipse 45% 40% at 95% 90%, rgba(255, 153, 0, 0.06) 0%, transparent 55%),
+                #060e1f;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.02;
+            background-image: linear-gradient(rgba(255, 255, 255, 1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 1) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            height: 60px;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(6, 14, 31, 0.88);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--orange), var(--cyan), transparent);
+            background-size: 200% 100%;
+            animation: shimBar 5s linear infinite;
+        }
+
+        @keyframes shimBar {
+            0% {
+                background-position: -200% 0
+            }
+
+            100% {
+                background-position: 200% 0
+            }
+        }
+
+        .brand {
+            font-family: var(--dis);
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .brand span {
+            color: var(--orange);
+            font-style: italic;
+        }
+
+        .bi {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, var(--orange), #ffb347);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.9rem;
+            color: var(--navy);
+            box-shadow: 0 0 12px rgba(255, 153, 0, 0.3);
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surf);
+            color: var(--text2);
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            color: var(--orange);
+            border-color: rgba(255, 153, 0, 0.25);
+            background: var(--og);
+        }
+
+        .nav-btn.primary {
+            background: var(--orange);
+            color: var(--navy);
+            border-color: var(--orange);
+            font-weight: 700;
+        }
+
+        .nav-btn.primary:hover {
+            background: #e68a00;
+        }
+
+        /* PAGE LAYOUT */
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+            gap: 40px;
+        }
+
+        @media(max-width:780px) {
+            .page-wrap {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: sticky;
+            top: 80px;
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-title {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text3);
+            margin-bottom: 8px;
+            padding: 0 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text2);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-link:hover {
+            background: var(--surf2);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .sidebar-link.active {
+            background: var(--og);
+            color: var(--orange);
+            border-color: rgba(255, 153, 0, 0.2);
+        }
+
+        .sidebar-link i {
+            width: 16px;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-div {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 0;
+        }
+
+        /* HERO HEADER */
+        .page-header {
+            margin-bottom: 36px;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .ph-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--cs);
+            border: 1px solid rgba(0, 180, 216, 0.25);
+            padding: 4px 14px;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 16px;
+        }
+
+        .ph-title {
+            font-family: var(--dis);
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: white;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        .ph-title span {
+            color: var(--cyan);
+        }
+
+        .ph-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.76rem;
+            color: var(--text3);
+        }
+
+        .ph-meta-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            background: var(--surf);
+        }
+
+        .ph-meta-chip i {
+            font-size: 0.7rem;
+        }
+
+        .ph-meta-chip.g i,
+        .ph-meta-chip.g {
+            color: var(--green);
+            border-color: rgba(0, 200, 83, 0.2);
+            background: var(--gs);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* CONTENT */
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        /* Section anchors */
+        .priv-section {
+            padding-top: 8px;
+            padding-bottom: 8px;
+            scroll-margin-top: 80px;
+        }
+
+        .priv-section+.priv-section {
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+
+        .sec-number {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--orange);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .sec-title {
+            font-family: var(--dis);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sec-title .st-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .st-icon.o {
+            background: var(--og);
+            color: var(--orange);
+        }
+
+        .st-icon.g {
+            background: var(--gs);
+            color: var(--green);
+        }
+
+        .st-icon.c {
+            background: var(--cs);
+            color: var(--cyan);
+        }
+
+        .st-icon.r {
+            background: rgba(239, 35, 60, 0.1);
+            color: var(--red);
+        }
+
+        .sec-updated {
+            font-size: 0.7rem;
+            color: var(--text3);
+            margin-bottom: 16px;
+        }
+
+        p.prose {
+            font-size: 0.88rem;
+            color: var(--text2);
+            margin-bottom: 12px;
+        }
+
+        p.prose strong {
+            color: var(--text);
+        }
+
+        p.prose a {
+            color: var(--orange);
+            text-decoration: none;
+        }
+
+        p.prose a:hover {
+            text-decoration: underline;
+        }
+
+        /* Data table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 9px 14px;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text3);
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            color: var(--text2);
+            border-top: 1px solid var(--border);
+        }
+
+        .data-table td:first-child {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge-y {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .badge-y.yes {
+            background: var(--gs);
+            color: var(--green);
+        }
+
+        .badge-y.no {
+            background: rgba(239, 35, 60, 0.1);
+            color: var(--red);
+        }
+
+        .badge-y.lim {
+            background: var(--ys);
+            color: #ffd166;
+        }
+
+        /* Callout */
+        .callout {
+            display: flex;
+            gap: 11px;
+            align-items: flex-start;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin: 12px 0;
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+
+        .callout.info {
+            background: var(--cs);
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            color: rgba(0, 180, 216, 0.9);
+        }
+
+        .callout.ok {
+            background: var(--gs);
+            border: 1px solid rgba(0, 200, 83, 0.2);
+            color: rgba(0, 200, 83, 0.9);
+        }
+
+        .callout.warn {
+            background: rgba(255, 209, 102, 0.08);
+            border: 1px solid rgba(255, 209, 102, 0.2);
+            color: rgba(255, 209, 102, 0.9);
+        }
+
+        .callout i {
+            margin-top: 2px;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* Right items */
+        .rights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        @media(max-width:500px) {
+            .rights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .right-card {
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .right-card:hover {
+            background: var(--surf2);
+            border-color: var(--border2);
+            transform: translateY(-2px);
+        }
+
+        .right-icon {
+            font-size: 1.2rem;
+            margin-bottom: 7px;
+        }
+
+        .right-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .right-desc {
+            font-size: 0.75rem;
+            color: var(--text3);
+            line-height: 1.5;
+        }
+
+        /* Cookie table */
+        .cookie-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.82rem;
+        }
+
+        .cookie-row:last-child {
+            border-bottom: none;
+        }
+
+        .cookie-name {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            color: var(--cyan);
+        }
+
+        .cookie-desc {
+            color: var(--text2);
+            flex: 1;
+            margin: 0 14px;
+        }
+
+        .cookie-dur {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--text3);
+            white-space: nowrap;
+        }
+
+        /* GDPR Toggle sim */
+        .pref-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            background: var(--surf);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+
+        .pref-info .pref-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .pref-info .pref-sub {
+            font-size: 0.72rem;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-sl {
+            position: absolute;
+            inset: 0;
+            background: var(--border2);
+            border-radius: 99px;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .toggle-sl::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            left: 3px;
+            top: 3px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toggle input:checked+.toggle-sl {
+            background: var(--orange);
+        }
+
+        .toggle input:checked+.toggle-sl::before {
+            transform: translateX(18px);
+        }
+
+        .toggle input:disabled+.toggle-sl {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Contact */
+        .contact-strip {
+            margin-top: 32px;
+            background: linear-gradient(135deg, rgba(0, 180, 216, 0.07), rgba(255, 153, 0, 0.04));
+            border: 1px solid rgba(0, 180, 216, 0.15);
+            border-radius: 14px;
+            padding: 22px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .contact-strip h3 {
+            font-family: var(--dis);
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .contact-strip p {
+            font-size: 0.8rem;
+            color: var(--text2);
+        }
+
+        .contact-strip a {
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid var(--border);
+            padding: 24px;
+            text-align: center;
+            margin-top: 0;
+        }
+
+        footer p {
+            font-size: 0.75rem;
+            color: var(--text3);
+        }
+
+        footer a {
+            color: var(--text2);
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        footer a:hover {
+            color: var(--orange);
+        }
+
+        /* Reading progress */
+        #readProgress {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: transparent;
+            z-index: 499;
+        }
+
+        #readBar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--cyan), var(--orange));
+            transition: width 0.1s linear;
+        }
+
+        /* Toast */
+        #toasts {
+            position: fixed;
+            top: 70px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            animation: tIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 300px;
+        }
+
+        .toast.ok {
+            background: rgba(10, 22, 44, 0.97);
+            border-left: 4px solid var(--green);
+        }
+
+        .toast.inf {
+            background: rgba(5, 15, 30, 0.97);
+            border-left: 4px solid var(--cyan);
+        }
+
+        @keyframes tIn {
+            from {
+                transform: translateX(110%) scale(0.8);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1
+            }
+        }
+
+        :root {
+            --ys: rgba(255, 209, 102, 0.08);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg"></div>
+    <div class="bg-grid"></div>
+    <div id="readProgress">
+        <div id="readBar"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="brand">
+            <div class="bi">P</div>ParkMate<span>Prime</span>
+        </a>
+        <div class="nav-right">
+            <a href="policies.html" class="nav-btn"><i class="fas fa-file-contract"></i> Full Policy Center</a>
+            <a href="index.html" class="nav-btn primary"><i class="fas fa-home"></i> Dashboard</a>
+        </div>
+    </nav>
+
+    <!-- PAGE -->
+    <div class="page-wrap">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-title">On this page</div>
+            <a class="sidebar-link active" href="#collection" onclick="setActive(this)"><i class="fas fa-database"></i>
+                Data Collection</a>
+            <a class="sidebar-link" href="#usage" onclick="setActive(this)"><i class="fas fa-sitemap"></i> How We Use
+                Data</a>
+            <a class="sidebar-link" href="#security" onclick="setActive(this)"><i class="fas fa-lock"></i> Security</a>
+            <a class="sidebar-link" href="#cookies" onclick="setActive(this)"><i class="fas fa-cookie-bite"></i>
+                Cookies</a>
+            <a class="sidebar-link" href="#rights" onclick="setActive(this)"><i class="fas fa-user-check"></i> Your
+                Rights</a>
+            <a class="sidebar-link" href="#sharing" onclick="setActive(this)"><i class="fas fa-share-alt"></i> Data
+                Sharing</a>
+            <a class="sidebar-link" href="#retention" onclick="setActive(this)"><i class="fas fa-calendar-alt"></i>
+                Retention</a>
+            <a class="sidebar-link" href="#prefs" onclick="setActive(this)"><i class="fas fa-sliders-h"></i> Your
+                Preferences</a>
+            <a class="sidebar-link" href="#contact" onclick="setActive(this)"><i class="fas fa-envelope"></i> Contact
+                DPO</a>
+            <div class="sidebar-div"></div>
+            <a class="sidebar-link" href="policies.html"><i class="fas fa-arrow-left"></i> All Policies</a>
+            <div class="sidebar-div"></div>
+            <div style="padding:10px 12px;background:var(--gs);border:1px solid rgba(0,200,83,0.2);border-radius:8px;">
+                <div
+                    style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--green);font-weight:700;margin-bottom:3px;">
+                    <i class="fas fa-shield-alt"></i> Privacy Score</div>
+                <div style="font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--green);">A+</div>
+                <div style="font-size:0.62rem;color:rgba(0,200,83,0.6);">No tracking · No ads</div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="content">
+
+            <!-- Header -->
+            <div class="page-header">
+                <div class="ph-badge"><i class="fas fa-user-shield"></i> Privacy Policy</div>
+                <div class="ph-title">We respect your<br><span>privacy</span> completely.</div>
+                <div class="ph-meta">
+                    <div class="ph-meta-chip"><i class="fas fa-calendar"></i> Last updated: January 15, 2026</div>
+                    <div class="ph-meta-chip"><i class="fas fa-clock"></i> 5 min read</div>
+                    <div class="ph-meta-chip g"><i class="fas fa-check-circle"></i> GDPR Compliant</div>
+                </div>
+            </div>
+
+            <!-- Intro callout -->
+            <div class="callout ok" style="margin-bottom:24px;">
+                <i class="fas fa-check-circle"></i>
+                <span><strong>Plain-English Promise:</strong> We only collect what's strictly necessary to operate
+                    ParkMate. We never sell, rent, or share your personal data with advertisers or third parties. All
+                    data lives on your own device.</span>
+            </div>
+
+            <!-- 1. DATA COLLECTION -->
+            <div class="priv-section" id="collection">
+                <div class="sec-number">Section 01</div>
+                <div class="sec-title">
+                    <div class="st-icon o"><i class="fas fa-database"></i></div> Data We Collect
+                </div>
+                <div class="sec-updated">No change since January 2026</div>
+                <p class="prose">We operate on a <strong>minimal collection principle</strong> — we only request
+                    information that is strictly required for the parking service to function. Here is every data point
+                    we store:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Data Point</th>
+                            <th>Why Collected</th>
+                            <th>Stored Where</th>
+                            <th>Encrypted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Name</td>
+                            <td>Display in dashboard, ticket</td>
+                            <td>Browser pmStore</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Email Address</td>
+                            <td>Account identification only</td>
+                            <td>Browser pmStore</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Vehicle Plate</td>
+                            <td>Gate verification &amp; ticket</td>
+                            <td>Browser pmStore</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Entry/Exit Times</td>
+                            <td>Billing calculation</td>
+                            <td>Browser pmStore</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Wallet Balance</td>
+                            <td>Payment processing</td>
+                            <td>Browser pmStore</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Slot History</td>
+                            <td>History panel display</td>
+                            <td>Browser pmStore</td>
+                            <td><span class="badge-y lim">Hashed</span></td>
+                        </tr>
+                        <tr>
+                            <td>Payment Method</td>
+                            <td>Receipt generation</td>
+                            <td>Not stored (display only)</td>
+                            <td><span class="badge-y yes">N/A</span></td>
+                        </tr>
+                        <tr>
+                            <td>Credit/Debit Card</td>
+                            <td>Not applicable</td>
+                            <td>Never stored</td>
+                            <td><span class="badge-y no">Not collected</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 2. USAGE -->
+            <div class="priv-section" id="usage">
+                <div class="sec-number">Section 02</div>
+                <div class="sec-title">
+                    <div class="st-icon g"><i class="fas fa-sitemap"></i></div> How We Use Your Data
+                </div>
+                <div class="sec-updated">No change since January 2026</div>
+                <p class="prose">Your data is used <strong>exclusively</strong> for the following purposes. We operate
+                    on strict purpose limitation:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Purpose</th>
+                            <th>Data Used</th>
+                            <th>Legal Basis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Parking Booking</td>
+                            <td>Plate, Slot, Time</td>
+                            <td>Contract Performance</td>
+                        </tr>
+                        <tr>
+                            <td>Gate Access Control</td>
+                            <td>Token Hash, Plate</td>
+                            <td>Contract Performance</td>
+                        </tr>
+                        <tr>
+                            <td>Billing Calculation</td>
+                            <td>Entry/Exit Time, Zone Rate</td>
+                            <td>Contract Performance</td>
+                        </tr>
+                        <tr>
+                            <td>Session Security</td>
+                            <td>Hashed Auth Token</td>
+                            <td>Legitimate Interest</td>
+                        </tr>
+                        <tr>
+                            <td>Support Resolution</td>
+                            <td>Booking ID only</td>
+                            <td>Legitimate Interest</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="callout warn">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>We will <strong>never</strong> use your data for targeted advertising, behavioral profiling,
+                        price discrimination, or sale to data brokers. This is unconditional.</span>
+                </div>
+            </div>
+
+            <!-- 3. SECURITY -->
+            <div class="priv-section" id="security">
+                <div class="sec-number">Section 03</div>
+                <div class="sec-title">
+                    <div class="st-icon c"><i class="fas fa-lock"></i></div> Security Measures
+                </div>
+                <div class="sec-updated">Updated: January 2026</div>
+                <p class="prose">We implement the following technical and organisational measures to protect your data:
+                </p>
+                <div class="rights-grid">
+                    <div class="right-card">
+                        <div class="right-icon">🔐</div>
+                        <div class="right-title">Token Hashing</div>
+                        <div class="right-desc">All booking tokens use XOR-seeded base-36 hashing. Raw tokens are never
+                            stored.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">🛡️</div>
+                        <div class="right-title">No Remote Servers</div>
+                        <div class="right-desc">All data stays in your browser's pmStore. We have no central
+                            database of your personal data.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">🔍</div>
+                        <div class="right-title">No Third-Party Scripts</div>
+                        <div class="right-desc">We use zero advertising SDKs, analytics trackers, or social media pixels
+                            on any page.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">⏱️</div>
+                        <div class="right-title">Session Expiry</div>
+                        <div class="right-desc">Auth sessions auto-expire after 24 hours of inactivity to prevent
+                            unauthorized access.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">🧂</div>
+                        <div class="right-title">Password Salting</div>
+                        <div class="right-desc">Passwords are never stored in plaintext. Only salted hashes are kept in
+                            pmStore.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">🚫</div>
+                        <div class="right-title">Zero Cross-Site Sharing</div>
+                        <div class="right-desc">pmStore data cannot be accessed by any other domain or subdomain.
+                            Fully sandboxed.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. COOKIES -->
+            <div class="priv-section" id="cookies">
+                <div class="sec-number">Section 04</div>
+                <div class="sec-title">
+                    <div class="st-icon o"><i class="fas fa-cookie-bite"></i></div> Cookies &amp; Local Storage
+                </div>
+                <div class="sec-updated">No change since January 2026</div>
+                <p class="prose">ParkMate uses <strong>pmStore</strong> (not traditional cookies) to store your
+                    session and booking data. We set zero third-party cookies. Below is a complete inventory:</p>
+                <div class="cookie-row"><span class="cookie-name">pmCurrentUser</span><span class="cookie-desc">Your
+                        name, email, and wallet balance for the current session</span><span
+                        class="cookie-dur">Session</span></div>
+                <div class="cookie-row"><span class="cookie-name">activeTicket</span><span class="cookie-desc">Your
+                        current active booking token and slot information</span><span class="cookie-dur">Until
+                        exit</span></div>
+                <div class="cookie-row"><span class="cookie-name">bookedSlots</span><span class="cookie-desc">Array of
+                        slot IDs currently occupied across all users</span><span class="cookie-dur">Ongoing</span></div>
+                <div class="cookie-row"><span class="cookie-name">admin_records</span><span
+                        class="cookie-desc">Historical booking records for your dashboard history view</span><span
+                        class="cookie-dur">30 days</span></div>
+                <div class="callout info" style="margin-top:12px;"><i class="fas fa-info-circle"></i><span>You can clear
+                        all of the above instantly by going to <strong>browser Settings → Clear Site Data</strong>, or
+                        by clicking "Delete All My Data" in the <a href="policies.html#privacy">Privacy Notice</a>
+                        page.</span></div>
+            </div>
+
+            <!-- 5. YOUR RIGHTS -->
+            <div class="priv-section" id="rights">
+                <div class="sec-number">Section 05</div>
+                <div class="sec-title">
+                    <div class="st-icon g"><i class="fas fa-user-check"></i></div> Your Rights
+                </div>
+                <div class="sec-updated">PDPB Draft &amp; IT Act 2000 Compliant</div>
+                <div class="rights-grid">
+                    <div class="right-card">
+                        <div class="right-icon">👁️</div>
+                        <div class="right-title">Access</div>
+                        <div class="right-desc">View all your stored data via Dashboard → History at any time.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">🗑️</div>
+                        <div class="right-title">Erasure</div>
+                        <div class="right-desc">Delete all data instantly. No remote server to contact — it's on your
+                            device.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">✏️</div>
+                        <div class="right-title">Rectification</div>
+                        <div class="right-desc">Update name and email in Profile Settings at any time.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">📦</div>
+                        <div class="right-title">Portability</div>
+                        <div class="right-desc">Export your booking history as PDF from the Dashboard.</div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">🚫</div>
+                        <div class="right-title">Objection</div>
+                        <div class="right-desc">Object to any processing by contacting our Data Protection Officer.
+                        </div>
+                    </div>
+                    <div class="right-card">
+                        <div class="right-icon">⏸️</div>
+                        <div class="right-title">Restriction</div>
+                        <div class="right-desc">Request limited processing while a dispute is being resolved.</div>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:16px;">
+                    <button onclick="clearMyData()"
+                        style="background:rgba(239,35,60,0.08);border:1px solid rgba(239,35,60,0.2);color:#ef233c;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;transition:all 0.2s;"
+                        onmouseover="this.style.background='rgba(239,35,60,0.15)'"
+                        onmouseout="this.style.background='rgba(239,35,60,0.08)'">
+                        <i class="fas fa-trash"></i> Exercise Right to Erasure — Delete All My Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. SHARING -->
+            <div class="priv-section" id="sharing">
+                <div class="sec-number">Section 06</div>
+                <div class="sec-title">
+                    <div class="st-icon r"><i class="fas fa-share-alt"></i></div> Data Sharing
+                </div>
+                <div class="sec-updated">No change since January 2026</div>
+                <p class="prose">We share data with <strong>absolutely no third parties</strong> for commercial
+                    purposes. The only external service we use is:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Purpose</th>
+                            <th>Data Shared</th>
+                            <th>Their Policy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>api.qrserver.com</td>
+                            <td>QR Code image generation</td>
+                            <td>Token hash + slot number only (anonymized)</td>
+                            <td><a href="https://goqr.me/privacy/" style="color:var(--cyan)">View ↗</a></td>
+                        </tr>
+                        <tr>
+                            <td>Google Fonts CDN</td>
+                            <td>Font loading</td>
+                            <td>Your IP (standard CDN request)</td>
+                            <td><a href="https://policies.google.com/privacy" style="color:var(--cyan)">View ↗</a></td>
+                        </tr>
+                        <tr>
+                            <td>Font Awesome CDN</td>
+                            <td>Icon library</td>
+                            <td>Your IP (standard CDN request)</td>
+                            <td><a href="https://fontawesome.com/privacy" style="color:var(--cyan)">View ↗</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="callout ok"><i class="fas fa-check-circle"></i><span>No advertising networks. No analytics.
+                        No social pixels. No data brokers. This list is complete and exhaustive.</span></div>
+            </div>
+
+            <!-- 7. RETENTION -->
+            <div class="priv-section" id="retention">
+                <div class="sec-number">Section 07</div>
+                <div class="sec-title">
+                    <div class="st-icon c"><i class="fas fa-calendar-alt"></i></div> Data Retention
+                </div>
+                <div class="sec-updated">No change since January 2026</div>
+                <p class="prose">Since all data is stored locally on your device, <strong>you control retention
+                        entirely</strong>. However, our application logic observes the following defaults:</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Retained For</th>
+                            <th>Auto-Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Active Session</td>
+                            <td>Until logout or 24hr inactivity</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Active Ticket</td>
+                            <td>Until exit is processed</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                        <tr>
+                            <td>Booking History</td>
+                            <td>30 days (rolling)</td>
+                            <td><span class="badge-y lim">Partial</span></td>
+                        </tr>
+                        <tr>
+                            <td>Account Data</td>
+                            <td>Until manual deletion</td>
+                            <td><span class="badge-y no">No</span></td>
+                        </tr>
+                        <tr>
+                            <td>Occupied Slot List</td>
+                            <td>Until slot is freed</td>
+                            <td><span class="badge-y yes">Yes</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 8. PREFERENCES -->
+            <div class="priv-section" id="prefs">
+                <div class="sec-number">Section 08</div>
+                <div class="sec-title">
+                    <div class="st-icon o"><i class="fas fa-sliders-h"></i></div> Your Preferences
+                </div>
+                <div class="sec-updated">Live — changes apply immediately</div>
+                <p class="prose">Control what ParkMate stores on your device:</p>
+                <div class="pref-row">
+                    <div class="pref-info">
+                        <div class="pref-title">Essential Data</div>
+                        <div class="pref-sub">Session token, active booking — required for the app to function</div>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked disabled>
+                        <div class="toggle-sl"></div>
+                    </label>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-info">
+                        <div class="pref-title">Booking History</div>
+                        <div class="pref-sub">Save past trips in your history panel (last 30 days)</div>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked id="prefHistory"
+                            onchange="savePref('history',this.checked)">
+                        <div class="toggle-sl"></div>
+                    </label>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-info">
+                        <div class="pref-title">Sound Effects</div>
+                        <div class="pref-sub">UI sounds during booking and confirmation</div>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked id="prefSound"
+                            onchange="savePref('sound',this.checked)">
+                        <div class="toggle-sl"></div>
+                    </label>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-info">
+                        <div class="pref-title">Analytics (Future)</div>
+                        <div class="pref-sub">Anonymous usage data to improve ParkMate — currently disabled</div>
+                    </div>
+                    <label class="toggle"><input type="checkbox" disabled>
+                        <div class="toggle-sl"></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 9. CONTACT DPO -->
+            <div class="priv-section" id="contact">
+                <div class="sec-number">Section 09</div>
+                <div class="sec-title">
+                    <div class="st-icon g"><i class="fas fa-envelope"></i></div> Contact Our DPO
+                </div>
+                <div class="contact-strip">
+                    <div>
+                        <h3>Data Protection Officer</h3>
+                        <p>For any privacy-related questions, access requests, or complaints:</p>
+                        <p style="margin-top:8px;">
+                            <a href="mailto:dpo@parkmate.in"><i class="fas fa-envelope"></i> dpo@parkmate.in</a>
+                            &nbsp;·&nbsp;
+                            <a href="tel:1800PARKNOW"><i class="fas fa-phone"></i> 1800-PARK-NOW</a>
+                        </p>
+                        <p style="margin-top:6px;font-size:0.72rem;color:var(--text3);">Response within 72 hours as per
+                            GDPR Article 12</p>
+                    </div>
+                    <button onclick="copyContact('dpo@parkmate.in')"
+                        style="background:var(--cs);border:1px solid rgba(0,180,216,0.2);color:var(--cyan);padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:600;white-space:nowrap;">
+                        <i class="fas fa-copy"></i> Copy Email
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+    </div><!-- page-wrap -->
+
+    <footer>
+        <p>© 1996–2026 ParkMate.com, Inc. · All rights reserved ·
+            <a href="policies.html">Policy Center</a>
+            <a href="index.html">Dashboard</a>
+            <a href="#">Accessibility</a>
+        </p>
+    </footer>
+
+    <div id="toasts"></div>
+
+    <script src="supabase-store.js"></script>
+    <script>
+        /* Reading progress */
+        window.addEventListener('scroll', () => {
+            const doc = document.documentElement;
+            const pct = doc.scrollTop / (doc.scrollHeight - doc.clientHeight);
+            document.getElementById('readBar').style.width = Math.min(100, pct * 100) + '%';
+        });
+
+        /* Sidebar active */
+        function setActive(el) {
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        /* IntersectionObserver for sidebar */
+        const sections = document.querySelectorAll('.priv-section[id]');
+        const links = document.querySelectorAll('.sidebar-link[href^="#"]');
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    links.forEach(l => l.classList.remove('active'));
+                    const match = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+                    if (match) match.classList.add('active');
+                }
+            });
+        }, { rootMargin: '-20% 0px -60% 0px' });
+        sections.forEach(s => obs.observe(s));
+
+        /* Prefs */
+        function savePref(key, val) {
+            pmStore.setItem('pref_' + key, val);
+            showToast('Preference saved: ' + key + ' → ' + (val ? 'on' : 'off'), 'ok');
+        }
+
+        /* Load prefs */
+        window.addEventListener('DOMContentLoaded', () => {
+            const ph = pmStore.getItem('pref_history');
+            const ps = pmStore.getItem('pref_sound');
+            if (ph === 'false') document.getElementById('prefHistory').checked = false;
+            if (ps === 'false') document.getElementById('prefSound').checked = false;
+        });
+
+        /* Copy */
+        function copyContact(val) {
+            navigator.clipboard?.writeText(val).then(() => showToast('Copied: ' + val, 'ok')).catch(() => { });
+        }
+
+        /* Delete data */
+        function clearMyData() {
+            if (!confirm('This will permanently delete all your ParkMate data from this device. This cannot be undone. Continue?')) return;
+            ['pmCurrentUser', 'currentUser', 'pmUser', 'activeTicket', 'bookedSlots', 'admin_records', 'pref_history', 'pref_sound'].forEach(k => pmStore.removeItem(k));
+            showToast('✓ All data cleared from this device', 'ok');
+            setTimeout(() => window.location.href = 'index.html', 1500);
+        }
+
+        /* Toast */
+        function showToast(msg, type = 'ok') {
+            const c = document.getElementById('toasts');
+            const d = document.createElement('div');
+            d.className = 'toast ' + type;
+            d.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            c.appendChild(d);
+            setTimeout(() => { d.style.opacity = '0'; d.style.transition = '0.25s'; setTimeout(() => d.remove(), 260); }, 3000);
+        }
+    </script>
+</body>
+
+</html>

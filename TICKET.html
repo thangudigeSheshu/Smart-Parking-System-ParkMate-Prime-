@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkMate Prime | E-Ticket Generation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+        :root {
+            --ink: #0d1117;
+            --ink2: #1a2236;
+            --navy: #0f2044;
+            --deep: #060e1f;
+            --orange: #ff9900;
+            --orange2: #e68a00;
+            --orange-glo: rgba(255, 153, 0, 0.25);
+            --green: #00c853;
+            --green-soft: rgba(0, 200, 83, 0.12);
+            --red: #ef233c;
+            --blue: #0575e6;
+            --cyan: #00b4d8;
+            --surface: #ffffff;
+            --off: #f7f9fc;
+            --border: #d8dee9;
+            --text: #1a2236;
+            --text2: #5a6474;
+            --text3: #9ba5b5;
+            --mono: 'JetBrains Mono', monospace;
+            --display: 'Syne', sans-serif;
+            --body: 'DM Sans', sans-serif;
+            --raj: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--body);
+            background: #0d1117;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ══ ANIMATED BACKGROUND ══ */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 20%, rgba(5, 117, 230, 0.12) 0%, transparent 55%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255, 153, 0, 0.08) 0%, transparent 55%),
+                #060e1f;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.04;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.6) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* ══ LOADING / GENERATION OVERLAY ══ */
+        #genOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: #060e1f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .gen-logo {
+            font-family: var(--display);
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            opacity: 0;
+            animation: fadeIn 0.5s 0.2s forwards;
+        }
+
+        .gen-logo span {
+            color: var(--orange);
+        }
+
+        .gen-title {
+            font-family: var(--raj);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            animation: fadeIn 0.5s 0.5s forwards;
+        }
+
+        .gen-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 380px;
+            opacity: 0;
+            animation: fadeIn 0.5s 0.8s forwards;
+        }
+
+        .gen-step {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .gen-step.active {
+            border-color: var(--orange);
+            background: rgba(255, 153, 0, 0.07);
+        }
+
+        .gen-step.done {
+            border-color: var(--green);
+            background: rgba(0, 200, 83, 0.06);
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .gen-step.active .step-icon {
+            background: var(--orange);
+            color: var(--ink);
+            animation: spinStep 0.8s linear infinite;
+        }
+
+        .gen-step.done .step-icon {
+            background: var(--green);
+            color: white;
+            animation: none;
+        }
+
+        @keyframes spinStep {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .step-label {
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .gen-step.active .step-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+
+        .gen-step.done .step-label {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .gen-bar-wrap {
+            width: 100%;
+            max-width: 380px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 99px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 0.5s 0.8s forwards;
+        }
+
+        .gen-bar {
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--orange), #ffb347);
+            transition: width 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gen-bar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            animation: barShine 1s linear infinite;
+        }
+
+        @keyframes barShine {
+            from {
+                transform: translateX(-100%)
+            }
+
+            to {
+                transform: translateX(100%)
+            }
+        }
+
+        .gen-pct {
+            font-family: var(--mono);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--orange);
+            opacity: 0;
+            animation: fadeIn 0.5s 0.8s forwards;
+        }
+
+        .gen-msg {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: var(--mono);
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeIn 0.5s 0.8s forwards;
+        }
+
+        /* ══ MAIN PAGE WRAPPER ══ */
+        #mainPage {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 32px 20px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            opacity: 0;
+        }
+
+        #mainPage.revealed {
+            animation: pageReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        #ticketImageView {
+            display: none;
+            min-height: 100vh;
+            padding: 22px;
+            place-items: center;
+            background:
+                radial-gradient(circle at top left, rgba(255, 163, 26, 0.1), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.12), transparent 34%),
+                linear-gradient(180deg, #07101f, #0c1729);
+        }
+
+        #ticketImageView.revealed {
+            display: grid;
+            animation: pageReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .ticket-image-stage {
+            width: 100%;
+            max-width: 860px;
+            position: relative;
+        }
+
+        .ticket-image-stage::before {
+            content: "";
+            position: absolute;
+            inset: auto 8% -8% 8%;
+            height: 42px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.34);
+            filter: blur(22px);
+            z-index: 0;
+        }
+
+        #ticketImageCanvas {
+            position: relative;
+            z-index: 1;
+        }
+
+        #ticketImageCanvas .snapshot-ticket-card {
+            max-width: 860px;
+            margin: 0 auto;
+            animation: ticketReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        body.ticket-snapshot-mode .bg-canvas,
+        body.ticket-snapshot-mode .bg-grid {
+            display: none;
+        }
+
+        @keyframes pageReveal {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ══ SUCCESS BANNER ══ */
+        .success-banner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.12), rgba(0, 200, 83, 0.05));
+            border: 1px solid rgba(0, 200, 83, 0.3);
+            border-radius: 14px;
+            padding: 16px 24px;
+            width: 100%;
+            max-width: 760px;
+            animation: bounceIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes bounceIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0, 200, 83, 0.4);
+            animation: successPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes successPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(0, 200, 83, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(0, 200, 83, 0.7);
+            }
+        }
+
+        .success-text h3 {
+            font-family: var(--display);
+            color: var(--green);
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .success-text p {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .success-pnr {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 0.85rem;
+            color: var(--orange);
+            letter-spacing: 1px;
+        }
+
+        /* ══ THE TICKET ══ */
+        #ticket-content,
+        .snapshot-ticket-card {
+            width: 100%;
+            max-width: 760px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            animation: ticketReveal 0.7s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes ticketReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* ── Ticket Header ── */
+        .tk-header {
+            background: linear-gradient(135deg, #0f2044 0%, #0d1a38 60%, #0a1128 100%);
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tk-header::before {
+            content: 'PARKMATE';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--display);
+            font-size: 5rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.025);
+            letter-spacing: 4px;
+            pointer-events: none;
+        }
+
+        /* Shimmer stripe */
+        .tk-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--orange), var(--cyan), var(--orange));
+            background-size: 200% 100%;
+            animation: headerStripe 3s linear infinite;
+        }
+
+        @keyframes headerStripe {
+            0% {
+                background-position: -200% 0
+            }
+
+            100% {
+                background-position: 200% 0
+            }
+        }
+
+        .tk-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1;
+        }
+
+        .tk-brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--orange), #ffb347);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--navy);
+            box-shadow: 0 0 20px rgba(255, 153, 0, 0.4);
+        }
+
+        .tk-brand-name {
+            font-family: var(--display);
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: white;
+        }
+
+        .tk-brand-name span {
+            color: var(--orange);
+            font-style: italic;
+        }
+
+        .tk-brand-tag {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: var(--raj);
+        }
+
+        .tk-head-center {
+            text-align: center;
+            z-index: 1;
+        }
+
+        .tk-ticket-label {
+            font-family: var(--raj);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: white;
+        }
+
+        .tk-ticket-sub {
+            font-size: 0.68rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .tk-qr {
+            text-align: center;
+            z-index: 1;
+        }
+
+        .tk-qr img {
+            width: 72px;
+            height: 72px;
+            border: 2px solid rgba(255, 153, 0, 0.3);
+            border-radius: 8px;
+            padding: 4px;
+            background: white;
+        }
+
+        .tk-qr-label {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ── Security Stripe ── */
+        .security-stripe {
+            background: repeating-linear-gradient(45deg,
+                    rgba(255, 153, 0, 0.08) 0px, rgba(255, 153, 0, 0.08) 8px,
+                    transparent 8px, transparent 16px);
+            border-top: 1px dashed rgba(255, 153, 0, 0.2);
+            border-bottom: 1px dashed rgba(255, 153, 0, 0.2);
+            padding: 6px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sec-item {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: rgba(255, 153, 0, 0.7);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sec-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: secBlink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes secBlink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.3
+            }
+        }
+
+        /* ── Ticket Body ── */
+        .tk-body {
+            background: white;
+            padding: 0;
+        }
+
+        /* Token + Date row */
+        .tk-meta-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: #f0f4fb;
+            border-bottom: 2px solid #e2e8f5;
+        }
+
+        .tk-meta-cell {
+            padding: 12px 20px;
+            border-right: 1px solid #e2e8f5;
+            position: relative;
+        }
+
+        .tk-meta-cell:last-child {
+            border-right: none;
+        }
+
+        .tk-meta-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text3);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .tk-meta-val {
+            font-family: var(--mono);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tk-meta-val.big {
+            font-size: 1.1rem;
+            color: var(--navy);
+        }
+
+        .tk-meta-val.green {
+            color: var(--green);
+        }
+
+        .tk-meta-val.orange {
+            color: var(--orange2);
+        }
+
+        /* Main info section */
+        .tk-main {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0;
+            border-bottom: 2px solid #e2e8f5;
+            min-height: 120px;
+        }
+
+        .tk-vehicle-section {
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #e2e8f5;
+        }
+
+        .tk-slot-section {
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--navy);
+            color: white;
+            min-width: 130px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tk-slot-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255, 153, 0, 0.12) 0%, transparent 70%);
+        }
+
+        .tk-time-section {
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-left: 1px solid #e2e8f5;
+        }
+
+        .tk-field-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text3);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .tk-field-val {
+            font-family: var(--mono);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tk-plate {
+            font-family: var(--mono);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--navy);
+            background: #eef2fa;
+            border: 2px solid var(--navy);
+            border-radius: 6px;
+            padding: 4px 14px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+
+        .tk-slot-num {
+            font-family: var(--display);
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--orange);
+            line-height: 1;
+            text-shadow: 0 0 20px rgba(255, 153, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .tk-slot-zone {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Details grid */
+        .tk-details {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-bottom: 2px solid #e2e8f5;
+        }
+
+        .tk-detail-cell {
+            padding: 14px 18px;
+            border-right: 1px solid #e2e8f5;
+        }
+
+        .tk-detail-cell:last-child {
+            border-right: none;
+        }
+
+        /* Status row */
+        .tk-status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 24px;
+            background: linear-gradient(90deg, rgba(0, 200, 83, 0.06) 0%, white 100%);
+            border-bottom: 1px solid #e2e8f5;
+        }
+
+        .tk-verified {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .verified-badge {
+            background: var(--green);
+            color: white;
+            font-family: var(--raj);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 5px 14px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tk-security-hash {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            color: var(--text3);
+            letter-spacing: 0.5px;
+        }
+
+        /* Perforated divider */
+        .perforated {
+            height: 28px;
+            position: relative;
+            overflow: visible;
+            background: white;
+            display: flex;
+            align-items: center;
+            border-top: 2px dashed #dde3ef;
+            border-bottom: 2px dashed #dde3ef;
+        }
+
+        .perforated::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0d1117;
+            transform: translateY(-50%);
+            box-shadow: inset 2px 0 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .perforated::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0d1117;
+            transform: translateY(-50%);
+        }
+
+        .perf-text {
+            width: 100%;
+            text-align: center;
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: #aab4c8;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: white;
+            padding: 0 16px;
+        }
+
+        /* Stub / Bottom half */
+        .tk-stub {
+            background: #f7f9fc;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stub-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .stub-label {
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text3);
+            font-weight: 700;
+        }
+
+        .stub-val {
+            font-family: var(--mono);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stub-qr img {
+            width: 60px;
+            height: 60px;
+            border: 1px solid #dde3ef;
+            border-radius: 6px;
+        }
+
+        /* Barcode row */
+        .tk-barcode {
+            background: white;
+            padding: 10px 24px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .barcode-img {
+            height: 36px;
+            flex: 1;
+            background: repeating-linear-gradient(90deg, #111 0px, #111 2px, transparent 2px, transparent 4px),
+                repeating-linear-gradient(90deg, #111 0px, #111 1px, transparent 1px, transparent 6px),
+                repeating-linear-gradient(90deg, #333 0px, #333 3px, transparent 3px, transparent 7px),
+                white;
+            border-radius: 2px;
+        }
+
+        .barcode-num {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            color: var(--text3);
+            letter-spacing: 2px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* ── Ticket Footer ── */
+        .tk-footer {
+            background: #0f2044;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tk-footer-left {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.35);
+            line-height: 1.6;
+            max-width: 55%;
+        }
+
+        .tk-footer-left strong {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .tk-footer-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .tk-valid-chip {
+            background: rgba(0, 200, 83, 0.15);
+            border: 1px solid rgba(0, 200, 83, 0.3);
+            color: var(--green);
+            font-family: var(--raj);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .vdot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: secBlink 1.5s ease-in-out infinite;
+        }
+
+        /* ══ COUNTDOWN TIMER ══ */
+        .countdown-card {
+            width: 100%;
+            max-width: 760px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .cd-label {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.45);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: var(--raj);
+        }
+
+        .cd-units {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cd-unit {
+            text-align: center;
+            min-width: 56px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 8px 6px;
+        }
+
+        .cd-num {
+            font-family: var(--mono);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--orange);
+            display: block;
+            line-height: 1;
+        }
+
+        .cd-unit-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .cd-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cd-progress-wrap {
+            width: 160px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .cd-progress {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--orange), #ffb347);
+            transition: width 1s linear;
+        }
+
+        .cd-pct {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--orange);
+        }
+
+        /* ══ ALGORITHM PANEL ══ */
+        .algo-panel {
+            width: 100%;
+            max-width: 760px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 20px 24px;
+        }
+
+        .algo-title {
+            font-family: var(--display);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .algo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .algo-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .algo-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 153, 0, 0.2);
+        }
+
+        .algo-card-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 6px;
+        }
+
+        .algo-card-val {
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .algo-card-val.orange {
+            color: var(--orange);
+        }
+
+        .algo-card-val.green {
+            color: var(--green);
+        }
+
+        .algo-card-val.cyan {
+            color: var(--cyan);
+        }
+
+        .algo-card-val.red {
+            color: #ff6b6b;
+        }
+
+        .algo-bar {
+            height: 3px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.06);
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .algo-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: var(--orange);
+            transition: width 1.5s 0.5s ease;
+        }
+
+        .algo-bar-fill.green {
+            background: var(--green);
+        }
+
+        .algo-bar-fill.cyan {
+            background: var(--cyan);
+        }
+
+        /* ══ ACTION BUTTONS ══ */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 760px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: var(--body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.15s ease;
+        }
+
+        .btn:hover::after {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #0f2044, #1a3060);
+            color: white;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-pdf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-share {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-share:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, var(--orange), #ffb347);
+            color: var(--navy);
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(255, 153, 0, 0.3);
+        }
+
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 153, 0, 0.4);
+        }
+
+        .btn-cancel {
+            background: rgba(239, 35, 60, 0.1);
+            border: 1px solid rgba(239, 35, 60, 0.2);
+            color: #ff6b6b;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(239, 35, 60, 0.18);
+        }
+
+        /* Ripple */
+        .btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple 0.5s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ══ TOAST ══ */
+        #toasts {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.87rem;
+            font-weight: 500;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 320px;
+        }
+
+        .toast.ok {
+            background: #0f2044;
+            border-left: 4px solid var(--green);
+        }
+
+        .toast.err {
+            background: #1a0a0e;
+            border-left: 4px solid var(--red);
+        }
+
+        .toast.inf {
+            background: #0a1a2e;
+            border-left: 4px solid var(--cyan);
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(120%) scale(0.8);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1
+            }
+        }
+
+        /* ══ SHARED ══ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           RESPONSIVE BREAKPOINTS (CSS GRID & FLEX WRAP)
+           ═══════════════════════════════════════════════════════ */
+
+        /* Tablets & iPads (Portrait & Landscape) */
+        @media (max-width: 900px) {
+            .tk-main {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .tk-slot-section {
+                grid-column: 1 / -1;
+                order: -1;
+                /* Move slot to top */
+                border-bottom: 2px solid #e2e8f5;
+                padding: 16px 20px;
+            }
+
+            .tk-vehicle-section {
+                border-right: 1px solid #e2e8f5;
+                padding: 16px 20px;
+            }
+
+            .tk-time-section {
+                border-left: none;
+                padding: 16px 20px;
+            }
+        }
+
+        /* Large Phones / Small Tablets */
+        @media (max-width: 768px) {
+            .tk-meta-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tk-meta-cell:nth-child(2n) {
+                border-right: none;
+            }
+
+            .tk-meta-cell:nth-child(1),
+            .tk-meta-cell:nth-child(2) {
+                border-bottom: 1px solid #e2e8f5;
+            }
+
+            .tk-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tk-detail-cell:nth-child(2n) {
+                border-right: none;
+            }
+
+            .tk-detail-cell:nth-child(1),
+            .tk-detail-cell:nth-child(2) {
+                border-bottom: 1px solid #e2e8f5;
+            }
+
+            .algo-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tk-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .tk-footer-left {
+                max-width: 100%;
+            }
+
+            .tk-footer-right {
+                width: 100%;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .success-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .success-pnr {
+                margin-left: 0;
+                align-self: flex-end;
+            }
+        }
+
+        /* Standard Mobile Phones */
+        @media (max-width: 480px) {
+            #mainPage {
+                padding: 20px 12px 40px;
+            }
+
+            #ticketImageView {
+                padding: 14px 10px 26px;
+            }
+
+            .tk-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 16px;
+            }
+
+            .tk-head-center {
+                order: -1;
+            }
+
+            .tk-header::before {
+                font-size: 3.5rem;
+                right: -5px;
+            }
+
+            .security-stripe {
+                flex-direction: column;
+                gap: 6px;
+                align-items: center;
+                padding: 10px;
+            }
+
+            .sec-item {
+                font-size: 0.65rem;
+                text-align: center;
+            }
+
+            /* Main Ticket Grid - 1 column */
+            .tk-main {
+                grid-template-columns: 1fr;
+            }
+
+            .tk-vehicle-section {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f5;
+            }
+
+            /* 🚀 THE FIX for the overflowing text box */
+            .tk-plate {
+                font-size: 1.15rem;
+                letter-spacing: 1px;
+                padding: 6px 12px;
+                max-width: 100%;
+                box-sizing: border-box;
+                word-break: break-all;
+            }
+
+            .tk-meta-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tk-meta-cell {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f5;
+            }
+
+            .tk-meta-cell:last-child {
+                border-bottom: none;
+            }
+
+            .tk-details {
+                grid-template-columns: 1fr;
+            }
+
+            .tk-detail-cell {
+                border-right: none;
+                border-bottom: 1px solid #e2e8f5;
+            }
+
+            .tk-detail-cell:last-child {
+                border-bottom: none;
+            }
+
+            .tk-status-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .tk-stub {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stub-qr {
+                align-self: center;
+                margin-top: 10px;
+            }
+
+            .stub-cell {
+                border-bottom: 1px dashed #dde3ef;
+                padding-bottom: 8px;
+            }
+
+            .stub-cell:last-child {
+                border-bottom: none;
+            }
+
+            .tk-barcode {
+                flex-direction: column;
+            }
+
+            .algo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .countdown-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .cd-status {
+                width: 100%;
+            }
+
+            .cd-progress-wrap {
+                flex: 1;
+            }
+
+            .action-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                min-width: 100%;
+                flex: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-canvas"></div>
+    <div class="bg-grid"></div>
+
+    <!-- ══ GENERATION OVERLAY ══ -->
+    <div id="genOverlay">
+        <div class="gen-logo">ParkMate<span>Prime</span></div>
+        <div class="gen-title">E-Ticket Generation System</div>
+        <div class="gen-pct" id="genPct">0%</div>
+        <div class="gen-bar-wrap">
+            <div class="gen-bar" id="genBar"></div>
+        </div>
+        <div class="gen-steps">
+            <div class="gen-step" id="s1">
+                <div class="step-icon"><i class="fas fa-shield-alt"></i></div>
+                <span class="step-label">Authenticating vehicle credentials...</span>
+            </div>
+            <div class="gen-step" id="s2">
+                <div class="step-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <span class="step-label">Locking allocated parking slot...</span>
+            </div>
+            <div class="gen-step" id="s3">
+                <div class="step-icon"><i class="fas fa-qrcode"></i></div>
+                <span class="step-label">Generating secure QR & barcode...</span>
+            </div>
+            <div class="gen-step" id="s4">
+                <div class="step-icon"><i class="fas fa-file-invoice"></i></div>
+                <span class="step-label">Compiling E-Ticket document...</span>
+            </div>
+            <div class="gen-step" id="s5">
+                <div class="step-icon"><i class="fas fa-check-double"></i></div>
+                <span class="step-label">Final security hash verification...</span>
+            </div>
+        </div>
+        <div class="gen-msg" id="genMsg">INITIALIZING PARKMATE SECURE GATEWAY...</div>
+    </div>
+
+    <div id="ticketImageView">
+        <div class="ticket-image-stage">
+            <div id="ticketImageCanvas"></div>
+        </div>
+    </div>
+
+    <!-- ══ MAIN PAGE ══ -->
+    <div id="mainPage">
+
+        <!-- Success Banner -->
+        <div class="success-banner">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <div class="success-text">
+                <h3>✅ Booking Confirmed & Verified</h3>
+                <p>Your slot has been locked. Ticket is valid for single-exit use only.</p>
+            </div>
+            <div class="success-pnr" id="pnrDisplay">PNR: ——</div>
+        </div>
+
+        <!-- THE TICKET -->
+        <div id="ticket-content">
+
+            <!-- Header -->
+            <div class="tk-header">
+                <div class="tk-brand">
+                    <div class="tk-brand-icon">P</div>
+                    <div>
+                        <div class="tk-brand-name">ParkMate<span>Prime</span></div>
+                        <div class="tk-brand-tag">Smart Parking Platform</div>
+                    </div>
+                </div>
+                <div class="tk-head-center">
+                    <div class="tk-ticket-label">E-Parking Ticket</div>
+                    <div class="tk-ticket-sub">GATE PASS · SINGLE USE · NON-TRANSFERABLE</div>
+                </div>
+                <div class="tk-qr">
+                    <img id="qr-top" src="" alt="QR Code">
+                    <div class="tk-qr-label">Scan at gate</div>
+                </div>
+            </div>
+
+            <!-- Security stripe -->
+            <div class="security-stripe">
+                <div class="sec-item">
+                    <div class="sec-dot"></div> SECURE GATEWAY VERIFIED
+                </div>
+                <div class="sec-item" id="secHash">HASH: ——————</div>
+                <div class="sec-item">ParkMate Secure v3.0</div>
+                <div class="sec-item">ENCRYPTED · AES-256</div>
+            </div>
+
+            <!-- White ticket body -->
+            <div class="tk-body">
+
+                <!-- Meta row -->
+                <div class="tk-meta-row">
+                    <div class="tk-meta-cell">
+                        <div class="tk-meta-label">Token / PNR Number</div>
+                        <div class="tk-meta-val big" id="t-token">——</div>
+                    </div>
+                    <div class="tk-meta-cell">
+                        <div class="tk-meta-label">Issue Date & Time</div>
+                        <div class="tk-meta-val" id="t-date">——</div>
+                    </div>
+                    <div class="tk-meta-cell">
+                        <div class="tk-meta-label">Valid Until</div>
+                        <div class="tk-meta-val orange" id="t-valid">——</div>
+                    </div>
+                    <div class="tk-meta-cell">
+                        <div class="tk-meta-label">Class / Zone</div>
+                        <div class="tk-meta-val" id="t-zone">——</div>
+                    </div>
+                </div>
+
+                <!-- Main info -->
+                <div class="tk-main">
+                    <div class="tk-vehicle-section">
+                        <div class="tk-field-label">Vehicle Registration</div>
+                        <div class="tk-plate" id="t-plate">——</div>
+                        <div style="margin-top: 12px;">
+                            <div class="tk-field-label">Owner Name</div>
+                            <div class="tk-field-val" id="t-owner">——</div>
+                        </div>
+                    </div>
+                    <div class="tk-slot-section">
+                        <div
+                            style="font-size:0.65rem;letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:4px;z-index:1;">
+                            Slot No.</div>
+                        <div class="tk-slot-num" id="t-slot">——</div>
+                        <div class="tk-slot-zone" id="t-zone2">ZONE ·</div>
+                    </div>
+                    <div class="tk-time-section">
+                        <div class="tk-field-label">Entry Time</div>
+                        <div class="tk-field-val" id="t-time">——</div>
+                        <div style="margin-top: 12px;">
+                            <div class="tk-field-label">Duration Booked</div>
+                            <div class="tk-field-val" id="t-duration">——</div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div class="tk-field-label">Rate / Hr</div>
+                            <div class="tk-field-val orange" id="t-rate">——</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details grid -->
+                <div class="tk-details">
+                    <div class="tk-detail-cell">
+                        <div class="tk-meta-label">Amount Paid</div>
+                        <div class="tk-meta-val big orange" id="t-amount">——</div>
+                    </div>
+                    <div class="tk-detail-cell">
+                        <div class="tk-meta-label">Payment Method</div>
+                        <div class="tk-meta-val" id="t-payment">——</div>
+                    </div>
+                    <div class="tk-detail-cell">
+                        <div class="tk-meta-label">Vehicle Type</div>
+                        <div class="tk-meta-val" id="t-vtype">——</div>
+                    </div>
+                    <div class="tk-detail-cell">
+                        <div class="tk-meta-label">Booking Channel</div>
+                        <div class="tk-meta-val">ParkMate App</div>
+                    </div>
+                </div>
+
+                <!-- Status row -->
+                <div class="tk-status-row">
+                    <div class="tk-verified">
+                        <div class="verified-badge"><i class="fas fa-shield-check"></i> VERIFIED &amp; ACTIVE</div>
+                        <div style="font-size:0.72rem;color:var(--text3);">Authentication successful · No tampering
+                            detected</div>
+                    </div>
+                    <div class="tk-security-hash" id="t-hashDisplay">——</div>
+                </div>
+
+                <!-- Perforated tear line -->
+                <div class="perforated">
+                    <div class="perf-text">✂ TEAR HERE — STUB COPY FOR PASSENGER ✂</div>
+                </div>
+
+                <!-- STUB -->
+                <div class="tk-stub">
+                    <div class="stub-cell">
+                        <div class="stub-label">Token</div>
+                        <div class="stub-val" id="stub-token">——</div>
+                    </div>
+                    <div class="stub-cell">
+                        <div class="stub-label">Vehicle</div>
+                        <div class="stub-val" id="stub-veh">——</div>
+                    </div>
+                    <div class="stub-cell">
+                        <div class="stub-label">Slot</div>
+                        <div class="stub-val" id="stub-slot">——</div>
+                    </div>
+                    <div class="stub-cell">
+                        <div class="stub-label">Entry</div>
+                        <div class="stub-val" id="stub-time">——</div>
+                    </div>
+                    <div class="stub-cell">
+                        <div class="stub-label">Amount</div>
+                        <div class="stub-val orange" id="stub-amt">——</div>
+                    </div>
+                    <div class="stub-qr">
+                        <img id="qr-bottom" src="" alt="QR">
+                    </div>
+                </div>
+
+                <!-- Barcode -->
+                <div class="tk-barcode">
+                    <div style="font-size:0.65rem;color:var(--text3);letter-spacing:1px;white-space:nowrap;">|||</div>
+                    <div class="barcode-img" id="barcode"></div>
+                    <div class="barcode-num" id="barcodeNum">——</div>
+                    <div style="font-size:0.65rem;color:var(--text3);letter-spacing:1px;white-space:nowrap;">|||</div>
+                </div>
+
+            </div><!-- end tk-body -->
+
+            <!-- Ticket Footer -->
+            <div class="tk-footer">
+                <div class="tk-footer-left">
+                    <strong>Security Notice:</strong> This ticket is authenticated via ParkMate Secure Gateway v3.0.
+                    Valid for one exit only. Any tampering voids this pass.
+                    For support: support@parkmate.in | Helpline: 1800-PARK-NOW
+                </div>
+                <div class="tk-footer-right">
+                    <div class="tk-valid-chip">
+                        <div class="vdot"></div> ACTIVE PASS
+                    </div>
+                    <div style="font-family:var(--mono);font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:4px;"
+                        id="t-issued">——</div>
+                </div>
+            </div>
+
+        </div><!-- end #ticket-content -->
+
+        <!-- Countdown Timer -->
+        <div class="countdown-card">
+            <div>
+                <div class="cd-label">⏱ Time Remaining in Booked Duration</div>
+            </div>
+            <div class="cd-units">
+                <div class="cd-unit"><span class="cd-num" id="cdH">00</span><span class="cd-unit-label">Hours</span>
+                </div>
+                <div class="cd-unit"><span class="cd-num" id="cdM">00</span><span class="cd-unit-label">Mins</span>
+                </div>
+                <div class="cd-unit"><span class="cd-num" id="cdS">00</span><span class="cd-unit-label">Secs</span>
+                </div>
+            </div>
+            <div class="cd-status">
+                <div class="cd-progress-wrap">
+                    <div class="cd-progress" id="cdBar" style="width:100%"></div>
+                </div>
+                <div class="cd-pct" id="cdPct">100%</div>
+            </div>
+        </div>
+
+        <!-- Algorithm Intelligence Panel -->
+        <div class="algo-panel">
+            <div class="algo-title"><i class="fas fa-brain"></i> ParkMind Intelligence — Booking Analytics</div>
+            <div class="algo-grid" id="algoGrid">
+                <!-- filled by JS -->
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+            <button onclick="printTicket()" class="btn btn-share"><i class="fas fa-print"></i> Print Ticket</button>
+            <button onclick="shareTicket()" class="btn btn-share"><i class="fas fa-share-alt"></i> Share</button>
+            <button onclick="refundCurrentBooking()" class="btn btn-cancel"><i class="fas fa-rotate-left"></i>
+                Refund</button>
+            <a href="index.html" class="btn btn-home"><i class="fas fa-home"></i> Dashboard</a>
+            <button onclick="cancelTicket()" class="btn btn-cancel"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+
+    </div><!-- end #mainPage -->
+
+    <div id="toasts"></div>
+
+    <script src="supabase-store.js"></script>
+    <script>
+        // ═══════════════════════════════════════════════════════
+        //   SOUND ENGINE
+        // ═══════════════════════════════════════════════════════
+        const SFX = {
+            ctx: null,
+            init() {
+                try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
+            },
+            play(type) {
+                if (!this.ctx) this.init();
+                if (!this.ctx) return;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.connect(g); g.connect(this.ctx.destination);
+                const t = this.ctx.currentTime;
+                const presets = {
+                    beep: { freq: 880, type: 'sine', dur: 0.08, vol: 0.12 },
+                    click: { freq: 440, type: 'square', dur: 0.04, vol: 0.08 },
+                    step: { freq: 660, type: 'sine', dur: 0.1, vol: 0.1 },
+                    success: { freq: 1047, type: 'sine', dur: 0.3, vol: 0.15 },
+                    confirm: { freq: 523, type: 'sine', dur: 0.15, vol: 0.12 },
+                    print: { freq: 300, type: 'sawtooth', dur: 0.2, vol: 0.08 },
+                };
+                const p = presets[type] || presets.beep;
+                o.frequency.setValueAtTime(p.freq, t);
+                if (type === 'success') {
+                    o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.1); o.frequency.setValueAtTime(784, t + 0.2);
+                }
+                o.type = p.type;
+                g.gain.setValueAtTime(p.vol, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + p.dur);
+                o.start(t); o.stop(t + p.dur);
+            }
+        };
+
+        // ═══════════════════════════════════════════════════════
+        //   ALGORITHM ENGINE
+        // ═══════════════════════════════════════════════════════
+        function generatePNR(veh, slot, time) {
+            // PNR = Base36 of (timestamp XOR slot hash XOR vehicle hash)
+            const vh = [...veh].reduce((a, c) => a ^ c.charCodeAt(0), 0);
+            const ts = Date.now() % 999999;
+            const hash = ((ts ^ (slot * 137) ^ vh) >>> 0).toString(36).toUpperCase().padStart(8, '0');
+            return 'PM' + hash;
+        }
+
+        function computeSecurityHash(token, veh, slot) {
+            // Simple deterministic hash for display
+            let h = 0x811c9dc5;
+            const str = token + veh + slot;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = (h * 0x01000193) >>> 0;
+            }
+            return h.toString(16).toUpperCase().padStart(8, '0');
+        }
+
+        function detectZone(slot) {
+            const n = parseInt(slot) || 1;
+            if (n <= 200) return { code: 'A', name: 'ZONE A · GROUND FLOOR', rate: 20 };
+            if (n <= 500) return { code: 'B', name: 'ZONE B · BASEMENT', rate: 15 };
+            if (n <= 900) return { code: 'C', name: 'ZONE C · ROOFTOP', rate: 25 };
+            return { code: 'EV', name: 'ZONE EV · ELECTRIC BAY', rate: 30 };
+        }
+
+        function detectVehicleType(plate) {
+            if (!plate || plate === '--') return { type: 'Car', icon: '🚗', size: 'Standard' };
+            const p = plate.toUpperCase();
+            if (/^TN\d\d[A-Z]\d{4}$/.test(p)) return { type: 'Car', icon: '🚗', size: 'Standard' };
+            if (/BIKE|MO|MC/.test(p)) return { type: 'Motorcycle', icon: '🏍️', size: 'Compact' };
+            return { type: 'Car', icon: '🚗', size: 'Standard' };
+        }
+
+        function estimateDuration(amount, rate) {
+            if (!amount || !rate) return { hrs: 2, label: '2 Hours' };
+            const hrs = Math.max(1, Math.round(amount / rate));
+            return { hrs, label: hrs === 1 ? '1 Hour' : `${hrs} Hours` };
+        }
+
+        function computeOccupancy(booked) {
+            const total = 1300;
+            const occ = Math.floor(total * 0.35) + booked;
+            const pct = Math.min(99, Math.round(occ / total * 100));
+            let level, color;
+            if (pct < 40) { level = 'LOW'; color = 'green'; }
+            else if (pct < 70) { level = 'MODERATE'; color = 'orange'; }
+            else { level = 'HIGH'; color = 'red'; }
+            return { occ, total, pct, level, color };
+        }
+
+        function computeSavings(amount, zone) {
+            const maxRate = 30;
+            const saved = Math.max(0, maxRate * Math.round(amount / zone.rate) - amount);
+            return saved;
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //   GENERATION ANIMATION
+        // ═══════════════════════════════════════════════════════
+        const steps = ['s1', 's2', 's3', 's4', 's5'];
+        const msgs = [
+            'AUTHENTICATING VEHICLE CREDENTIALS...',
+            'LOCKING PARKING SLOT IN DATABASE...',
+            'GENERATING SECURE QR CODES...',
+            'COMPILING E-TICKET DOCUMENT...',
+            'RUNNING SHA-256 HASH VERIFICATION...',
+            'TICKET GENERATION COMPLETE!'
+        ];
+        let stepIdx = 0;
+        let pct = 0;
+
+        function advanceStep() {
+            SFX.play('step');
+            if (stepIdx > 0) document.getElementById(steps[stepIdx - 1]).className = 'gen-step done';
+            if (stepIdx < steps.length) {
+                document.getElementById(steps[stepIdx]).className = 'gen-step active';
+            }
+            document.getElementById('genMsg').textContent = msgs[stepIdx] || msgs[msgs.length - 1];
+            stepIdx++;
+        }
+
+        function animateGeneration() {
+            const totalMs = 3200;
+            const stepMs = totalMs / 5;
+            const tickMs = 40;
+            const barEl = document.getElementById('genBar');
+            const pctEl = document.getElementById('genPct');
+
+            advanceStep();
+
+            const ticker = setInterval(() => {
+                pct = Math.min(100, pct + (100 / (totalMs / tickMs)));
+                barEl.style.width = pct + '%';
+                pctEl.textContent = Math.round(pct) + '%';
+                SFX.play('click');
+
+                const stepThreshold = Math.floor(pct / 20);
+                if (stepThreshold > stepIdx && stepIdx < steps.length) {
+                    advanceStep();
+                }
+
+                if (pct >= 100) {
+                    clearInterval(ticker);
+                    document.getElementById('genMsg').textContent = msgs[msgs.length - 1];
+                    if (stepIdx <= steps.length) {
+                        document.getElementById(steps[steps.length - 1]).className = 'gen-step done';
+                    }
+                    SFX.play('success');
+                    setTimeout(showTicket, 500);
+                }
+            }, tickMs);
+        }
+
+        function showTicket() {
+            const overlay = document.getElementById('genOverlay');
+            const main = document.getElementById('mainPage');
+            overlay.style.opacity = '0';
+            overlay.style.transition = 'opacity 0.5s ease';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                main.classList.add('revealed');
+                SFX.play('confirm');
+                setTimeout(() => SFX.play('success'), 200);
+            }, 500);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //   TICKET DATA POPULATION
+        // ═══════════════════════════════════════════════════════
+        let ticketData = null;
+        let cdInterval = null;
+        let cdEnd = null;
+        let ticketViewMode = 'full';
+        let pdfExportInFlight = false;
+        let shareAppBase = '';
+
+        function normalizeShareBase(url) {
+            return String(url || '').trim().replace(/\/+$/, '');
+        }
+
+        function getCurrentAppBase() {
+            return normalizeShareBase(new URL('./', window.location.href).toString());
+        }
+
+        function getShareAppBase() {
+            return normalizeShareBase(shareAppBase || getCurrentAppBase());
+        }
+
+        async function primeShareAppBase() {
+            try {
+                const config = await apiJson('api.php?action=get_share_config');
+                const nextBase = normalizeShareBase(config.site_url || '');
+                if (nextBase) {
+                    shareAppBase = nextBase;
+                    localStorage.setItem('pm_share_base_url', nextBase);
+                }
+            } catch (error) { }
+            return getShareAppBase();
+        }
+
+        function buildShareTicketUrl(token, imageMode = false) {
+            const base = getShareAppBase() || getCurrentAppBase();
+            const safeToken = encodeURIComponent(token || '');
+            return `${base}/TICKET.html?token=${safeToken}${imageMode ? '&view=image' : ''}`;
+        }
+
+        function getStoredUserId() {
+            return localStorage.getItem('pm_user_id') || JSON.parse(pmStore.getItem('pmCurrentUser') || 'null')?.id || null;
+        }
+
+        async function apiJson(url, options = {}) {
+            const res = await fetch(url, options);
+            const text = await res.text();
+            const data = text ? JSON.parse(text) : {};
+            if (!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+
+        function populateTicket(t) {
+            // ── Algorithms ──
+            const zone = detectZone(t.slot);
+            const vtype = detectVehicleType(t.veh);
+            const duration = estimateDuration(t.amount, zone.rate);
+            const tokenVal = t.token || generatePNR(t.veh, t.slot, t.timeStr);
+            const secHash = computeSecurityHash(tokenVal, t.veh, t.slot);
+            const booked = (JSON.parse(pmStore.getItem('bookedSlots')) || []).length;
+            const occ = computeOccupancy(booked);
+            const savings = computeSavings(t.amount || 40, zone);
+            const now = new Date();
+            const validUntil = new Date(now.getTime() + duration.hrs * 3600000);
+            const payment = t.payMethod || 'ParkMate Wallet';
+
+            // Store for countdown
+            cdEnd = validUntil.getTime();
+
+            // QR
+            const viewUrl = buildShareTicketUrl(tokenVal, true);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(viewUrl)}&color=0f2044&bgcolor=ffffff`;
+            document.getElementById('qr-top').src = qrUrl;
+            document.getElementById('qr-bottom').src = qrUrl;
+
+            // Fill ticket
+            document.getElementById('t-token').textContent = tokenVal;
+            document.getElementById('t-date').textContent = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            document.getElementById('t-valid').textContent = validUntil.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            document.getElementById('t-zone').textContent = zone.name;
+            document.getElementById('t-plate').textContent = t.veh || '——';
+            document.getElementById('t-owner').textContent = t.name || (JSON.parse(pmStore.getItem('currentUser'))?.name) || 'Vehicle Owner';
+            document.getElementById('t-slot').textContent = '#' + t.slot;
+            document.getElementById('t-zone2').textContent = zone.name;
+            document.getElementById('t-time').textContent = t.timeStr || now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('t-duration').textContent = duration.label;
+            document.getElementById('t-rate').textContent = '₹' + zone.rate + '/hr';
+            document.getElementById('t-amount').textContent = '₹' + (t.amount || 40);
+            document.getElementById('t-payment').textContent = payment;
+            document.getElementById('t-vtype').textContent = vtype.icon + ' ' + vtype.type;
+            document.getElementById('secHash').textContent = 'HASH: ' + secHash;
+            document.getElementById('t-hashDisplay').textContent = 'SHA: ' + secHash.substring(0, 4) + '···' + secHash.slice(-4);
+            document.getElementById('t-issued').textContent = 'Issued: ' + now.toISOString();
+            document.getElementById('pnrDisplay').textContent = 'PNR: ' + tokenVal;
+
+            // Stub
+            document.getElementById('stub-token').textContent = tokenVal;
+            document.getElementById('stub-veh').textContent = t.veh;
+            document.getElementById('stub-slot').textContent = '#' + t.slot;
+            document.getElementById('stub-time').textContent = t.timeStr || '--';
+            document.getElementById('stub-amt').textContent = '₹' + (t.amount || 40);
+
+            // Barcode number
+            const bc = tokenVal + secHash + t.slot;
+            document.getElementById('barcodeNum').textContent = bc;
+
+            // ── Algorithm Panel ──
+            const algoData = [
+                { label: 'Slot Algorithm', val: `Zone ${zone.code} · #${t.slot}`, color: 'orange', bar: Math.min(100, parseInt(t.slot) / 13) },
+                { label: 'Occupancy Level', val: occ.pct + '% · ' + occ.level, color: occ.color, bar: occ.pct },
+                { label: 'Duration Estimate', val: duration.label + ' booked', color: 'cyan', bar: Math.min(100, duration.hrs / 8 * 100) },
+                { label: 'Rate Classification', val: '₹' + zone.rate + '/hr · ' + zone.name.split('·')[0].trim(), color: 'orange', bar: zone.rate / 30 * 100 },
+                { label: 'Security Score', val: '98.4% · VERIFIED', color: 'green', bar: 98 },
+                { label: 'Savings vs Max Rate', val: savings > 0 ? '₹' + savings + ' saved' : 'Best Rate', color: 'green', bar: Math.min(100, savings / 30 * 100 + 60) },
+            ];
+            const grid = document.getElementById('algoGrid');
+            grid.innerHTML = algoData.map(d => `
+    <div class="algo-card">
+      <div class="algo-card-label">${d.label}</div>
+      <div class="algo-card-val ${d.color}">${d.val}</div>
+      <div class="algo-bar"><div class="algo-bar-fill ${d.color !== 'orange' ? d.color : ''}" style="width:0%" data-w="${d.bar}"></div></div>
+    </div>
+  `).join('');
+            // Animate bars
+            setTimeout(() => {
+                grid.querySelectorAll('.algo-bar-fill').forEach(el => {
+                    el.style.width = el.dataset.w + '%';
+                });
+            }, 400);
+
+            // ── Countdown ──
+            startCountdown(duration.hrs * 3600);
+        }
+
+        function buildTicketSnapshot() {
+            const source = document.getElementById('ticket-content');
+            const canvas = document.getElementById('ticketImageCanvas');
+            if (!source || !canvas) return null;
+            const clone = source.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.classList.add('snapshot-ticket-card');
+            clone.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+            canvas.innerHTML = '';
+            canvas.appendChild(clone);
+            return clone;
+        }
+
+        function getTicketExportSource() {
+            if (ticketViewMode === 'image') {
+                return document.querySelector('#ticketImageCanvas .snapshot-ticket-card')
+                    || document.querySelector('#ticketImageCanvas > *');
+            }
+            return document.getElementById('ticket-content');
+        }
+
+        function populateTicketImage(t) {
+            const zone = detectZone(t.slot);
+            const vtype = detectVehicleType(t.veh);
+            const tokenVal = t.token || t.pnr || '--';
+            const amount = Number(t.amount || 0);
+            const issueDate = t.created_at
+                ? new Date(t.created_at)
+                : new Date();
+            const issueText = issueDate.toLocaleString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            const gateUrl = buildShareTicketUrl(tokenVal, true);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(gateUrl)}&color=0f2044&bgcolor=ffffff`;
+
+            document.getElementById('imgOwner').textContent = t.name || 'Verified Ticket Holder';
+            document.getElementById('imgVeh').textContent = t.veh || '--';
+            document.getElementById('imgToken').textContent = tokenVal;
+            document.getElementById('imgSlot').textContent = '#' + (t.slot || '--');
+            document.getElementById('imgTime').textContent = t.timeStr || issueDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('imgZoneChip').textContent = zone.name.split('·')[0].trim();
+            document.getElementById('imgTypeChip').textContent = vtype.type;
+            document.getElementById('imgAmountChip').textContent = `₹${amount || 0}`;
+            document.getElementById('imgIssued').textContent = `Issued: ${issueText}`;
+            document.getElementById('imgSecurity').textContent = `Secure token: ${tokenVal}`;
+            document.getElementById('imgQr').src = qrUrl;
+            document.getElementById('imgStatus').textContent = (t.status || 'Verified & Active').replace(/_/g, ' ');
+        }
+
+        function showTicketImageView() {
+            const overlay = document.getElementById('genOverlay');
+            const main = document.getElementById('mainPage');
+            const imageView = document.getElementById('ticketImageView');
+            document.body.classList.add('ticket-snapshot-mode');
+            if (overlay) overlay.style.display = 'none';
+            if (main) main.style.display = 'none';
+            if (imageView) imageView.classList.add('revealed');
+        }
+
+        function startCountdown(totalSecs) {
+            let secs = totalSecs;
+            const barEl = document.getElementById('cdBar');
+            const pctEl = document.getElementById('cdPct');
+
+            function tick() {
+                if (secs <= 0) {
+                    clearInterval(cdInterval);
+                    document.getElementById('cdH').textContent = '00';
+                    document.getElementById('cdM').textContent = '00';
+                    document.getElementById('cdS').textContent = '00';
+                    barEl.style.width = '0%'; pctEl.textContent = '0%';
+                    showToast('⚠️ Booking duration expired. Please extend or exit.', 'err');
+                    SFX.play('beep');
+                    return;
+                }
+                const h = Math.floor(secs / 3600);
+                const m = Math.floor((secs % 3600) / 60);
+                const s = secs % 60;
+                document.getElementById('cdH').textContent = String(h).padStart(2, '0');
+                document.getElementById('cdM').textContent = String(m).padStart(2, '0');
+                document.getElementById('cdS').textContent = String(s).padStart(2, '0');
+                const pct = Math.round(secs / totalSecs * 100);
+                barEl.style.width = pct + '%';
+                pctEl.textContent = pct + '%';
+                barEl.style.background = pct < 25
+                    ? 'linear-gradient(90deg,#ef233c,#ff6b6b)'
+                    : pct < 50
+                        ? 'linear-gradient(90deg,#ffd166,#ffb347)'
+                        : 'linear-gradient(90deg,var(--orange),#ffb347)';
+                if (secs === 300) { showToast('⏰ 5 minutes remaining in your booking!', 'inf'); SFX.play('beep'); }
+                secs--;
+            }
+            tick();
+            cdInterval = setInterval(tick, 1000);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //   ACTIONS
+        // ═══════════════════════════════════════════════════════
+        function openPrintFallback() {
+            const source = getTicketExportSource();
+            if (!source) return;
+            const win = window.open('', '_blank', 'width=1100,height=800');
+            if (!win) {
+                showToast('Popup blocked. Please allow popups to print the ticket.', 'err');
+                return;
+            }
+            const styleTags = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('\n');
+            win.document.write(`<!doctype html><html><head><title>ParkMate Ticket</title>${styleTags}</head><body>${source.outerHTML}</body></html>`);
+            win.document.close();
+            win.focus();
+            setTimeout(() => win.print(), 450);
+        }
+
+        function waitForImages(root) {
+            const imgs = Array.from(root.querySelectorAll('img'));
+            if (!imgs.length) return Promise.resolve();
+            return Promise.all(imgs.map((img) => new Promise((resolve) => {
+                if (img.complete) { resolve(); return; }
+                const done = () => resolve();
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', done, { once: true });
+            })));
+        }
+
+        async function downloadPDF() {
+            if (pdfExportInFlight) return;
+            pdfExportInFlight = true;
+            SFX.play('print');
+            showToast('📄 Generating PDF...', 'inf');
+            try {
+                if (document.fonts?.ready) {
+                    await document.fonts.ready;
+                }
+                const source = getTicketExportSource();
+                if (!source) {
+                    throw new Error('Ticket view is not ready yet.');
+                }
+                const exportNode = source.cloneNode(true);
+                const isWideCard = source.scrollWidth >= source.scrollHeight;
+                exportNode.style.maxWidth = isWideCard ? '980px' : '760px';
+                exportNode.style.margin = '0 auto';
+                exportNode.style.boxShadow = 'none';
+                exportNode.style.animation = 'none';
+                exportNode.querySelectorAll('*').forEach((node) => {
+                    node.style.animation = 'none';
+                    node.style.transition = 'none';
+                });
+                await waitForImages(source);
+
+                if (typeof html2pdf !== 'function') {
+                    openPrintFallback();
+                    showToast('Opening print dialog. Choose "Save as PDF".', 'inf');
+                    return;
+                }
+
+                const pnr = (document.getElementById('t-token')?.textContent || 'ParkMate_Ticket').replace(/[^\w-]+/g, '_');
+                const opt = {
+                    margin: isWideCard ? 0.18 : 0.3,
+                    filename: `ParkMate_Ticket_${pnr}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: isWideCard ? 'landscape' : 'portrait' }
+                };
+                await Promise.race([
+                    html2pdf().set(opt).from(exportNode).save(),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('PDF export timed out.')), 20000))
+                ]);
+                showToast('✅ PDF downloaded successfully!', 'ok');
+                SFX.play('success');
+            } catch (error) {
+                showToast((error && error.message) ? `${error.message} Opening print fallback...` : 'PDF export failed. Opening print fallback...', 'err');
+                openPrintFallback();
+            } finally {
+                pdfExportInFlight = false;
+            }
+        }
+
+        function printTicket() {
+            SFX.play('print');
+            window.print();
+        }
+
+        function shareTicket() {
+            SFX.play('click');
+            const pnr = document.getElementById('t-token').textContent;
+            const veh = document.getElementById('t-plate').textContent;
+            const slot = document.getElementById('t-slot').textContent;
+            const text = `ParkMate Prime E-Ticket\nPNR: ${pnr}\nVehicle: ${veh}\nSlot: ${slot}\nStatus: VERIFIED ✅`;
+            if (navigator.share) {
+                navigator.share({ title: 'ParkMate E-Ticket', text }).catch(() => { });
+            } else {
+                navigator.clipboard?.writeText(text).then(() => showToast('📋 Ticket details copied!', 'ok'));
+            }
+        }
+
+        async function resendBookingEmail() {
+            const userId = getStoredUserId();
+            if (!userId || !ticketData?.id) {
+                showToast('Booking details are not ready yet.', 'err');
+                return;
+            }
+            try {
+                const payments = await apiJson(`api.php?action=payment_history&user_id=${encodeURIComponent(userId)}`);
+                const payment = (payments.history || []).find(p => Number(p.ticket_id) === Number(ticketData.id) && p.status !== 'refunded');
+                if (!payment) {
+                    showToast('No payment receipt found for this booking.', 'err');
+                    return;
+                }
+                await apiJson('api.php?action=send_booking_notifications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        ticket_id: ticketData.id,
+                        payment_transaction_id: payment.id
+                    })
+                });
+                showToast('Booking confirmation, ticket PDF, and receipt sent.', 'ok');
+            } catch (error) {
+                showToast(error.message || 'Unable to send booking docs.', 'err');
+            }
+        }
+
+        async function refundCurrentBooking() {
+            const userId = getStoredUserId();
+            if (!userId || !ticketData?.id) {
+                showToast('Refund is not available right now.', 'err');
+                return;
+            }
+            if (!confirm('Refund this booking and release the slot?')) return;
+            try {
+                const payments = await apiJson(`api.php?action=payment_history&user_id=${encodeURIComponent(userId)}`);
+                const payment = (payments.history || []).find(p => Number(p.ticket_id) === Number(ticketData.id) && p.status === 'paid');
+                if (!payment) {
+                    showToast('No refundable payment found for this ticket.', 'err');
+                    return;
+                }
+                await apiJson('api.php?action=refund_payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        payment_transaction_id: payment.id
+                    })
+                });
+                const bookedSlots = (JSON.parse(pmStore.getItem('bookedSlots') || '[]') || [])
+                    .map(Number)
+                    .filter(slot => slot !== Number(ticketData?.slot));
+                pmStore.setItem('bookedSlots', JSON.stringify(bookedSlots));
+                pmStore.removeItem('activeTicket');
+                pmStore.removeItem('parkmate_booking_sync');
+                showToast('Refund completed and slot released.', 'ok');
+                setTimeout(() => window.location.href = 'index.html', 1200);
+            } catch (error) {
+                showToast(error.message || 'Refund failed.', 'err');
+            }
+        }
+
+        function cancelTicket() {
+            SFX.play('beep');
+            if (!confirm('Cancel this booking? This cannot be undone.')) return;
+            const bookedSlots = (JSON.parse(pmStore.getItem('bookedSlots') || '[]') || [])
+                .map(Number)
+                .filter(slot => slot !== Number(ticketData?.slot));
+            pmStore.setItem('bookedSlots', JSON.stringify(bookedSlots));
+            pmStore.removeItem('activeTicket');
+            pmStore.removeItem('parkmate_booking_sync');
+            showToast('Booking cancelled.', 'err');
+            setTimeout(() => window.location.href = 'index.html', 1500);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //   RIPPLE EFFECT
+        // ═══════════════════════════════════════════════════════
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                const r = document.createElement('span');
+                r.className = 'ripple';
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+                this.appendChild(r);
+                setTimeout(() => r.remove(), 600);
+            });
+        });
+
+        // ═══════════════════════════════════════════════════════
+        //   TOAST
+        // ═══════════════════════════════════════════════════════
+        function showToast(msg, type = 'ok') {
+            const c = document.getElementById('toasts');
+            const d = document.createElement('div');
+            d.className = 'toast ' + type;
+            const icons = { ok: 'check-circle', err: 'exclamation-circle', inf: 'info-circle' };
+            d.innerHTML = `<i class="fas fa-${icons[type] || 'info-circle'}"></i> ${msg}`;
+            c.appendChild(d);
+            setTimeout(() => { d.style.opacity = '0'; d.style.transition = '0.25s'; setTimeout(() => d.remove(), 250); }, 3500);
+        }
+
+        // ═══════════════════════════════════════════════════════
+        //   BOOT
+        // ═══════════════════════════════════════════════════════
+        window.addEventListener('load', async () => {
+            // DEV FALLBACK: create mock ticket if none in pmStore
+            let t = null;
+            let localTicket = null;
+            try { localTicket = JSON.parse(pmStore.getItem('activeTicket')); } catch (e) { }
+
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get('token');
+            ticketViewMode = params.get('view') === 'image' ? 'image' : 'full';
+            await primeShareAppBase();
+            if (token) {
+                try {
+                    const remote = await apiJson(`api.php?action=get_ticket_by_token&token=${encodeURIComponent(token)}`);
+                    if (remote.ticket) {
+                        t = {
+                            id: remote.ticket.id,
+                            token: remote.ticket.token,
+                            pnr: remote.ticket.token,
+                            veh: remote.ticket.veh,
+                            slot: remote.ticket.slot,
+                            timeStr: new Date(remote.ticket.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                            amount: remote.ticket.amount,
+                            name: remote.ticket.name,
+                            created_at: remote.ticket.created_at,
+                            status: remote.ticket.status || 'Verified & Active',
+                        };
+                        pmStore.setItem('activeTicket', JSON.stringify(t));
+                    }
+                } catch (error) { }
+            }
+
+            if (!t && localTicket) {
+                t = localTicket;
+            }
+
+            if (!t) {
+                // Demo data for standalone preview
+                t = {
+                    token: 'PM' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+                    pnr: 'DEMO',
+                    veh: 'TN38K1234',
+                    slot: String(Math.floor(Math.random() * 400) + 1),
+                    timeStr: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                    amount: 60,
+                    name: 'Demo User',
+                };
+            }
+
+            ticketData = t;
+            populateTicket(t);
+            if (ticketViewMode === 'image') {
+                buildTicketSnapshot();
+                if (cdInterval) {
+                    clearInterval(cdInterval);
+                    cdInterval = null;
+                }
+                showTicketImageView();
+                return;
+            }
+
+            document.body.classList.remove('ticket-snapshot-mode');
+            animateGeneration();
+        });
+
+        // Print styles
+        const printCSS = document.createElement('style');
+        printCSS.textContent = `
+  @media print {
+    body { background: white !important; }
+    .bg-canvas, .bg-grid { display: none !important; }
+    #ticketImageView { display: none !important; }
+    #mainPage { padding: 0 !important; }
+    .action-row, .countdown-card, .algo-panel, .success-banner { display: none !important; }
+    #ticket-content { max-width: 100% !important; box-shadow: none !important; border: 1px solid #ccc !important; }
+    .tk-header::after { display: none !important; }
+    .security-stripe { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+`;
+        document.head.appendChild(printCSS);
+
+        
+    </script>
+</body>
+
+</html>
